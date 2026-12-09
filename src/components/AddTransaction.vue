@@ -1,0 +1,8 @@
+<script setup>
+import { reactive } from 'vue'
+import { store } from '../store'
+const emit=defineEmits(['close'])
+const form=reactive({title:'',category:'Food & Drink',amount:'',date:new Date().toISOString().slice(0,10),kind:'expense'})
+function submit(){if(!form.title.trim()||Number(form.amount)<=0)return;const icons={'Food & Drink':'🍜','Shopping':'🛍️','Transport':'🚗','Bills':'🏠','Entertainment':'🎧','Income':'💼'};store.addTransaction({...form,amount:Number(form.amount),icon:icons[form.category]||'💳',color:'peach'});emit('close')}
+</script>
+<template><div class="modal-backdrop" @click.self="emit('close')"><form class="modal" @submit.prevent="submit"><div class="modal-head"><div><small>YOUR MONEY, YOUR WAY</small><h2>New transaction</h2></div><button type="button" class="close" @click="emit('close')">×</button></div><label>Transaction name<input v-model="form.title" placeholder="e.g. Lunch with friends" required></label><div class="form-row"><label>Amount ($)<input v-model="form.amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></label><label>Date<input v-model="form.date" type="date" required></label></div><label>Category<select v-model="form.category"><option>Food & Drink</option><option>Shopping</option><option>Transport</option><option>Bills</option><option>Entertainment</option><option>Income</option></select></label><div class="type-switch"><button type="button" :class="{selected:form.kind==='expense'}" @click="form.kind='expense'">Expense</button><button type="button" :class="{selected:form.kind==='income'}" @click="form.kind='income'">Income</button></div><button class="primary full" type="submit">Save transaction ↗</button></form></div></template>
